@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRightIcon, FolderKanbanIcon } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { IndustryBadge } from '@/components/site/category-badge';
 import { show } from '@/routes/case-studies';
 import type { CaseStudy } from '@/types';
 
@@ -31,9 +31,7 @@ export function CaseStudyCard({ caseStudy }: { caseStudy: CaseStudy }) {
                 )}
                 <div className="flex flex-1 flex-col gap-3">
                     {caseStudy.industry && (
-                        <Badge variant="secondary" className="w-fit">
-                            {caseStudy.industry.name}
-                        </Badge>
+                        <IndustryBadge industry={caseStudy.industry} />
                     )}
                     <h3 className="text-xl leading-[1.5] font-bold">
                         {caseStudy.title}

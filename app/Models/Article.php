@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $meta_title
  * @property string|null $meta_description
  * @property Carbon|null $published_at
+ * @property int $views_count
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -43,6 +44,13 @@ class Article extends Model
     use HasFactory, HasPublication, SoftDeletes;
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'views_count' => 0,
+    ];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -50,6 +58,7 @@ class Article extends Model
         return [
             'body' => RichTextHtml::class,
             'published_at' => 'datetime',
+            'views_count' => 'integer',
         ];
     }
 
@@ -67,6 +76,14 @@ class Article extends Model
     public function services(): BelongsToMany
     {
         return $this->belongsToMany(Service::class);
+    }
+
+    /**
+     * Count one more reader without marking the article as edited.
+     */
+    public function recordView(): void
+    {
+        static::withoutTimestamps(fn () => $this->increment('views_count'));
     }
 
     /**

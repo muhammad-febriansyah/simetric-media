@@ -1,7 +1,9 @@
 @php
     $siteName = $siteSettings['site_name'] ?: config('app.name');
-    $seoTitle = $siteSettings['seo_title'] ?: $siteName;
-    $seoDescription = $siteSettings['seo_description'] ?: $siteSettings['tagline'];
+    // Pages may override these with withViewData('seo'), because link previews do not run JavaScript.
+    $seoTitle = $seo['title'] ?? ($siteSettings['seo_title'] ?: $siteName);
+    $seoDescription = $seo['description'] ?? ($siteSettings['seo_description'] ?: $siteSettings['tagline']);
+    $seoImage = $seo['image'] ?? $siteSettings['seo_og_image_url'];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -35,14 +37,14 @@
             <meta name="keywords" content="{{ $siteSettings['seo_keywords'] }}">
         @endif
         <meta property="og:site_name" content="{{ $siteName }}">
-        <meta property="og:type" content="website">
+        <meta property="og:type" content="{{ $seo['type'] ?? 'website' }}">
         <meta property="og:title" content="{{ $seoTitle }}">
         @if ($seoDescription)
             <meta property="og:description" content="{{ $seoDescription }}">
         @endif
         <meta property="og:url" content="{{ url()->current() }}">
-        @if ($siteSettings['seo_og_image_url'])
-            <meta property="og:image" content="{{ $siteSettings['seo_og_image_url'] }}">
+        @if ($seoImage)
+            <meta property="og:image" content="{{ $seoImage }}">
             <meta name="twitter:card" content="summary_large_image">
         @endif
         @if ($siteSettings['google_site_verification'])

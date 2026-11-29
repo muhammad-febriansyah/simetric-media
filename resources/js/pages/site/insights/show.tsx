@@ -9,6 +9,8 @@ import { SitePageHeader } from '@/components/site/site-page-header';
 import { RichText } from '@/components/rich-text';
 import { ArticleCard } from '@/components/site/article-card';
 import { DetailSection } from '@/components/site/detail-section';
+import { ShareButtons } from '@/components/site/share-buttons';
+import { ViewCount } from '@/components/site/view-count';
 import { Button } from '@/components/ui/button';
 import { home } from '@/routes';
 import { create as consultationCreate } from '@/routes/consultation';
@@ -18,10 +20,15 @@ import type { Article } from '@/types';
 
 type Props = {
     article: Article;
+    shareUrl: string;
     relatedArticles: Article[];
 };
 
-export default function InsightShow({ article, relatedArticles }: Props) {
+export default function InsightShow({
+    article,
+    shareUrl,
+    relatedArticles,
+}: Props) {
     return (
         <>
             <Head title={article.meta_title ?? article.title}>
@@ -58,7 +65,9 @@ export default function InsightShow({ article, relatedArticles }: Props) {
                             {article.published_at_label}
                         </span>
                     )}
+                    <ViewCount count={article.views_count} />
                 </div>
+                <ShareButtons url={shareUrl} title={article.title} />
             </SitePageHeader>
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
@@ -74,6 +83,12 @@ export default function InsightShow({ article, relatedArticles }: Props) {
                         html={article.body}
                         className="mx-auto max-w-3xl p-6 text-base leading-8 text-foreground/90 md:p-10 md:text-[1.0625rem]"
                     />
+                    <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 border-t px-6 py-6 md:px-10">
+                        <span className="font-semibold">
+                            Bagikan artikel ini
+                        </span>
+                        <ShareButtons url={shareUrl} title={article.title} />
+                    </div>
                 </article>
 
                 <aside className="flex flex-col gap-6 lg:sticky lg:top-28">

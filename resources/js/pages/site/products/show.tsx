@@ -10,7 +10,7 @@ import { RichText } from '@/components/rich-text';
 import { DetailSection } from '@/components/site/detail-section';
 import { ProductCard, ProductLogo } from '@/components/site/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
+import { CategoryBadge } from '@/components/site/category-badge';
 import { Button } from '@/components/ui/button';
 import { home } from '@/routes';
 import { create as consultationCreate } from '@/routes/consultation';
@@ -107,12 +107,9 @@ export default function ProductShow({
                                     Tentang {product.name}
                                 </h2>
                                 {product.category && (
-                                    <Badge
-                                        variant="secondary"
-                                        className="w-fit"
-                                    >
-                                        {product.category}
-                                    </Badge>
+                                    <CategoryBadge
+                                        category={product.category}
+                                    />
                                 )}
                             </div>
                         </div>

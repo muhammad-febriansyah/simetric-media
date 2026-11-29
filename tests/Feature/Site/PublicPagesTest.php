@@ -10,6 +10,7 @@ use App\Models\Industry;
 use App\Models\Product;
 use App\Models\Service;
 use App\Models\Testimonial;
+use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('renders every public page with an existing page component', function (string $routeName, string $component) {
@@ -175,15 +176,105 @@ test('shows a published insight with its services but not drafts', function () {
     $this->get(route('insights.show', $draft->slug))->assertNotFound();
 });
 
+test('counts a reader of an insight once per session without touching its edit time', function () {
+    $article = Article::factory()->create(['updated_at' => now()->subWeek()]);
+    $editedAt = $article->fresh()->updated_at;
+
+    $this->get(route('insights.show', $article->slug))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('article.views_count', 1)
+            ->where('shareUrl', route('insights.show', $article->slug))
+        );
+    $this->get(route('insights.show', $article->slug))
+        ->assertInertia(fn (Assert $page) => $page->where('article.views_count', 1));
+
+    $this->flushSession();
+    $this->get(route('insights.show', $article->slug));
+
+    expect($article->fresh())
+        ->views_count->toBe(2)
+        ->updated_at->toEqual($editedAt);
+
+    $this->get(route('insights.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('featured.views_count', 2));
+});
+
+test('does not count bots and prefetches as insight readers', function (array $headers) {
+    $article = Article::factory()->create();
+
+    $this->get(route('insights.show', $article->slug), $headers)->assertOk();
+
+    expect($article->fresh()->views_count)->toBe(0);
+})->with([
+    'search crawler' => [['User-Agent' => 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)']],
+    'WhatsApp link preview' => [['User-Agent' => 'WhatsApp/2.23.20.0']],
+    'Facebook link preview' => [['User-Agent' => 'facebookexternalhit/1.1']],
+    'missing user agent' => [['User-Agent' => '']],
+    'prefetch' => [['Purpose' => 'prefetch']],
+]);
+
+test('does not count admins or requests for drafts as insight readers', function () {
+    $article = Article::factory()->create();
+    $draft = Article::factory()->draft()->create();
+
+    $this->get(route('insights.show', $draft->slug))->assertNotFound();
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('insights.show', $article->slug))
+        ->assertOk();
+
+    expect($article->fresh()->views_count)->toBe(0)
+        ->and($draft->fresh()->views_count)->toBe(0);
+});
+
+test('renders link preview tags of the shared insight on the server', function () {
+    $article = Article::factory()->create([
+        'title' => 'Judul "Artikel" Dibagikan',
+        'excerpt' => 'Ringkasan artikel.',
+        'cover_image' => 'articles/sampul.webp',
+    ]);
+
+    $this->get(route('insights.show', $article->slug))
+        ->assertSee('<meta property="og:type" content="article">', false)
+        ->assertSee('<meta property="og:title" content="Judul &quot;Artikel&quot; Dibagikan">', false)
+        ->assertSee('<meta property="og:description" content="Ringkasan artikel.">', false)
+        ->assertSee('<meta property="og:image" content="'.$article->cover_image_url.'">', false)
+        ->assertSee('<meta property="og:url" content="'.route('insights.show', $article->slug).'">', false);
+
+    $this->get(route('insights.index'))
+        ->assertSee('<meta property="og:type" content="website">', false);
+});
+
 test('filters insights by category', function () {
     $strategy = Article::factory()->create(['category' => 'Strategi']);
     Article::factory()->create(['category' => 'Teknologi']);
 
     $this->get(route('insights.index', ['category' => 'Strategi']))
         ->assertInertia(fn (Assert $page) => $page
+            ->where('featured', null)
             ->has('articles.data', 1)
             ->where('articles.data.0.id', $strategy->id)
             ->where('categories', ['Strategi', 'Teknologi'])
+        );
+});
+
+test('features the newest insight above full grid pages of six', function () {
+    $articles = collect(range(1, 8))->map(
+        fn (int $daysAgo) => Article::factory()->create(['published_at' => now()->subDays($daysAgo)]),
+    );
+
+    $this->get(route('insights.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('featured.id', $articles[0]->id)
+            ->where('articles.data', fn ($data) => collect($data)->pluck('id')->all() === $articles->slice(1, 6)->pluck('id')->all())
+            ->where('articles.meta.last_page', 2)
+        );
+
+    $this->get(route('insights.index', ['page' => 2]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('featured', null)
+            ->where('articles.data', fn ($data) => collect($data)->pluck('id')->all() === [$articles[7]->id])
         );
 });
 

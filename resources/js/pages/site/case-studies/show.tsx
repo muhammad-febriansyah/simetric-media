@@ -16,7 +16,7 @@ import { SitePageHeader } from '@/components/site/site-page-header';
 import { RichText } from '@/components/rich-text';
 import { CaseStudyCard } from '@/components/site/case-study-card';
 import { DetailSection } from '@/components/site/detail-section';
-import { Badge } from '@/components/ui/badge';
+import { ServiceBadge } from '@/components/site/category-badge';
 import { Button } from '@/components/ui/button';
 import { home } from '@/routes';
 import { index, show } from '@/routes/case-studies';
@@ -169,9 +169,10 @@ export default function CaseStudyShow({
                     {caseStudy.services && caseStudy.services.length > 0 && (
                         <div className="flex flex-wrap gap-2">
                             {caseStudy.services.map((service) => (
-                                <Badge key={service.id} variant="secondary">
-                                    {service.name}
-                                </Badge>
+                                <ServiceBadge
+                                    key={service.id}
+                                    service={service}
+                                />
                             ))}
                         </div>
                     )}

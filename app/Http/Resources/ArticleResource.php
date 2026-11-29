@@ -30,6 +30,7 @@ class ArticleResource extends JsonResource
             'meta_description' => $this->meta_description,
             'is_published' => $this->isPublished(),
             'published_at_label' => $this->published_at?->translatedFormat('d M Y'),
+            'views_count' => $this->views_count,
             'author' => $this->whenLoaded('author', fn (): ?array => $this->author?->only(['id', 'name'])),
             'services' => $this->whenLoaded('services', fn (): array => $this->services->map->only(['id', 'name', 'slug'])->all()),
         ];

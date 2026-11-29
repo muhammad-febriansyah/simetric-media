@@ -163,6 +163,7 @@ export type Article = {
     meta_description: string | null;
     is_published: boolean;
     published_at_label: string | null;
+    views_count: number;
     author?: { id: number; name: string } | null;
     services?: RelatedRecord[];
 };

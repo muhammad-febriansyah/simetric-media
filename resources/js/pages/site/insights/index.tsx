@@ -1,15 +1,17 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowRightIcon, NewspaperIcon } from 'lucide-react';
 import { ArticleCard } from '@/components/site/article-card';
+import { CategoryBadge } from '@/components/site/category-badge';
 import { FilterPills } from '@/components/site/filter-pills';
 import { SiteEmpty } from '@/components/site/site-empty';
 import { SitePagination } from '@/components/site/site-pagination';
-import { Badge } from '@/components/ui/badge';
+import { ViewCount } from '@/components/site/view-count';
 import { home } from '@/routes';
 import { index, show } from '@/routes/insights';
 import type { Article, Paginated } from '@/types';
 
 type Props = {
+    featured: Article | null;
     articles: Paginated<Article>;
     filters: { category: string };
     categories: string[];
@@ -40,13 +42,12 @@ function FeaturedArticle({ article }: { article: Article }) {
                             Insight terbaru
                         </span>
                         {article.category && (
-                            <Badge variant="secondary">
-                                {article.category}
-                            </Badge>
+                            <CategoryBadge category={article.category} />
                         )}
                         {article.published_at_label && (
                             <span>{article.published_at_label}</span>
                         )}
+                        <ViewCount count={article.views_count} />
                     </div>
                     <h2 className="text-2xl leading-tight font-bold group-hover:text-primary md:text-3xl">
                         {article.title}
@@ -66,12 +67,13 @@ function FeaturedArticle({ article }: { article: Article }) {
     );
 }
 
-export default function InsightIndex({ articles, filters, categories }: Props) {
+export default function InsightIndex({
+    featured,
+    articles,
+    filters,
+    categories,
+}: Props) {
     const { current_page: currentPage, last_page: lastPage } = articles.meta;
-    const showFeatured =
-        currentPage === 1 && !filters.category && articles.data.length > 1;
-    const [featured, ...rest] = articles.data;
-    const gridArticles = showFeatured ? rest : articles.data;
 
     const visit = (query: { category?: string; page?: number }) => {
         const category = query.category ?? filters.category;
@@ -99,7 +101,7 @@ export default function InsightIndex({ articles, filters, categories }: Props) {
                 />
             )}
 
-            {articles.data.length === 0 ? (
+            {!featured && articles.data.length === 0 ? (
                 <SiteEmpty
                     icon={NewspaperIcon}
                     title="Belum ada insight"
@@ -107,10 +109,10 @@ export default function InsightIndex({ articles, filters, categories }: Props) {
                 />
             ) : (
                 <>
-                    {showFeatured && <FeaturedArticle article={featured} />}
-                    {gridArticles.length > 0 && (
+                    {featured && <FeaturedArticle article={featured} />}
+                    {articles.data.length > 0 && (
                         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                            {gridArticles.map((article) => (
+                            {articles.data.map((article) => (
                                 <ArticleCard
                                     key={article.id}
                                     article={article}

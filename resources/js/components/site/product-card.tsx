@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRightIcon, BoxIcon } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { CategoryBadge } from '@/components/site/category-badge';
 import { cn } from '@/lib/utils';
 import { show } from '@/routes/products';
 import type { Product } from '@/types';
@@ -59,9 +59,7 @@ export function ProductCard({ product }: { product: Product }) {
                                 {product.name}
                             </h3>
                             {product.category && (
-                                <Badge variant="secondary" className="w-fit">
-                                    {product.category}
-                                </Badge>
+                                <CategoryBadge category={product.category} />
                             )}
                         </div>
                     </div>

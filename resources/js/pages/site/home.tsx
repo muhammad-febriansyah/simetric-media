@@ -16,7 +16,7 @@ import { IntegrationDiagram } from '@/components/site/integration-diagram';
 import { ProductCard } from '@/components/site/product-card';
 import { SectionHeading } from '@/components/site/section-heading';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
+import { ColorBadge, ServiceBadge } from '@/components/site/category-badge';
 import { BlurFade } from '@/components/ui/blur-fade';
 import { BentoCard, BentoGrid } from '@/components/ui/bento-grid';
 import { Button } from '@/components/ui/button';
@@ -271,7 +271,7 @@ export default function Home({
                     className="mx-auto flex w-full max-w-7xl flex-col items-center gap-8 px-4 py-12 md:px-6"
                 >
                     <div className="flex flex-col items-center gap-3 text-center">
-                        <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
+                        <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
                             Klien & mitra
                         </span>
                         <h2 className="max-w-xl text-xl leading-snug font-bold text-balance md:text-2xl">
@@ -395,12 +395,10 @@ export default function Home({
                                     <div className="flex flex-wrap content-start gap-2 [mask-image:linear-gradient(to_bottom,black_30%,transparent_75%)] p-6">
                                         {(expertise.services ?? []).map(
                                             (service) => (
-                                                <Badge
+                                                <ServiceBadge
                                                     key={service.id}
-                                                    variant="secondary"
-                                                >
-                                                    {service.name}
-                                                </Badge>
+                                                    service={service}
+                                                />
                                             ),
                                         )}
                                     </div>
@@ -468,17 +466,21 @@ export default function Home({
                                         {step.description}
                                     </p>
                                     <div className="flex flex-wrap gap-2">
-                                        <Badge
-                                            variant="secondary"
+                                        <ColorBadge
+                                            colorIndex={position}
                                             className="h-auto text-left whitespace-normal"
                                         >
                                             <PackageCheckIcon />
                                             {step.deliverable}
-                                        </Badge>
-                                        <Badge variant="outline">
+                                        </ColorBadge>
+                                        <ColorBadge
+                                            colorIndex={
+                                                position + process.length + 1
+                                            }
+                                        >
                                             <ClockIcon />
                                             {step.duration}
-                                        </Badge>
+                                        </ColorBadge>
                                     </div>
                                 </CardContent>
                             </Card>

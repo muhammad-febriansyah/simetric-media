@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRightIcon, NewspaperIcon } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { CategoryBadge } from '@/components/site/category-badge';
+import { ViewCount } from '@/components/site/view-count';
 import { show } from '@/routes/insights';
 import type { Article } from '@/types';
 
@@ -29,13 +30,12 @@ export function ArticleCard({ article }: { article: Article }) {
                 <div className="flex flex-1 flex-col gap-3">
                     <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                         {article.category && (
-                            <Badge variant="secondary">
-                                {article.category}
-                            </Badge>
+                            <CategoryBadge category={article.category} />
                         )}
                         {article.published_at_label && (
                             <span>{article.published_at_label}</span>
                         )}
+                        <ViewCount count={article.views_count} />
                     </div>
                     <h3 className="line-clamp-2 text-xl leading-[1.5] font-bold">
                         {article.title}
